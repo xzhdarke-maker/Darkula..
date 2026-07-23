@@ -11,7 +11,7 @@ const { DiscordTogether } = require("discord-together");
 
 class Bot extends Client {
   /**
-   * @param { import ('discord.js').ClientOptions } props;
+   * @param { import("discord.js").ClientOptions } props;
    */
 
   constructor(props) {
@@ -19,21 +19,27 @@ class Bot extends Client {
 
     props.presence = {
       status: "online",
-    },
-    props.partials = [Partials.Message, Partials.Reaction],
+    };
+
+    props.partials = [Partials.Message, Partials.Reaction];
+
+    // Added GuildVoiceStates intent
     props.intents = [
       GatewayIntentBits.Guilds,
       GatewayIntentBits.GuildMessages,
       GatewayIntentBits.GuildMembers,
+      GatewayIntentBits.GuildVoiceStates,
     ];
+
     super(props);
     this.discordTogether = new DiscordTogether(this);
   }
 
   _init() {
     this.config = process.env;
+
     if (!this.config.BOT_TOKEN)
-      return console.error(`[ERROR] : No Token provided in Config file.`);
+      return console.error("[ERROR] : No Token provided in Config file.");
 
     this.commands = new Collection();
     this.slashCommands = [];
@@ -51,13 +57,14 @@ class Bot extends Client {
 
         if (!this.config.BOT_ID) {
           console.error(
-            `[ERROR] : Failed to reloaded application (/) commands. Please provide a BOT ID.`
+            "[ERROR] : Failed to reload application (/) commands. Please provide a BOT ID."
           );
         } else {
           const data = await rest.put(
             Routes.applicationCommands(this.config.BOT_ID),
             { body: this.slashCommands }
           );
+
           console.log(
             `Successfully reloaded ${data.length} application (/) commands.`
           );
@@ -68,7 +75,7 @@ class Bot extends Client {
     })();
 
     this.login(this.config.BOT_TOKEN).catch(() => {
-      console.error(`[ERROR] : Invalid Token provided.`);
+      console.error("[ERROR] : Invalid Token provided.");
     });
   }
 }
